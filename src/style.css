@@ -808,7 +808,20 @@ input[type="range"]::-moz-range-thumb {
 }
 .emoji-row {
   font-size: 26px;
-  letter-spacing: 4px;
+  letter-spacing: 3px;
+  white-space: nowrap;
+}
+.share-box {
+  width: 100%;
+  margin-top: 12px;
+  height: 84px;
+  resize: none;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: 13px/1.4 var(--font);
+  padding: 10px;
 }
 .result-head {
   display: flex;
@@ -889,8 +902,8 @@ input[type="range"]::-moz-range-thumb {
     left: 50%;
   }
   .hint {
-    top: auto;
-    bottom: 92px;
+    top: 74px;
+    font-size: 12px;
   }
   .caption {
     width: calc(100% - 24px);

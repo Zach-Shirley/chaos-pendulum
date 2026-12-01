@@ -341,8 +341,12 @@ export class Sandbox {
     this.last = performance.now();
     const loop = (t: number) => {
       if (!this.active) return;
-      this.frame(t);
       this.raf = requestAnimationFrame(loop);
+      try {
+        this.frame(t);
+      } catch (err) {
+        console.error(err);
+      }
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -429,7 +433,8 @@ export class Sandbox {
     } else {
       $("sb-energy-k").textContent = "energy drift";
       const drift = Math.abs(e - this.e0) / main.energyScale();
-      $("sb-energy").textContent = drift < 1e-9 ? "< 0.0000001%" : `${(drift * 100).toPrecision(2)}%`;
+      const pct = drift * 100;
+      $("sb-energy").textContent = pct < 0.0001 ? "under 0.0001%" : `${pct.toFixed(4)}%`;
     }
 
     if (this.sims.length > 1) {

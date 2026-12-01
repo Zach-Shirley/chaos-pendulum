@@ -115,8 +115,8 @@ export class CallIt {
         <p class="lead">Watch the pendulum for one second. Then call where it goes.</p>
         <ul class="rules">
           <li><span>5</span> rounds, each a little harder</li>
-          <li><span>T</span> later rounds look further ahead, then a triple pendulum</li>
-          <li><span>?</span> a millionth of a nudge can change everything</li>
+          <li><span>⏱</span> later rounds look further ahead, then a triple pendulum</li>
+          <li><span>🦋</span> a millionth of a nudge can change everything</li>
         </ul>
         ${
           done
@@ -259,7 +259,7 @@ export class CallIt {
       const d = Math.hypot(this.guess![0] - tip[0], this.guess![1] - tip[1]);
       points = clickPoints(spec, d);
       headline = points >= 90 ? "Bullseye!" : points >= 50 ? "Close!" : points > 0 ? "In the neighbourhood." : "Way off.";
-      detail = `Off by <b>${d.toFixed(2)} m</b> (${Math.round((100 * d) / this.reach)}% of its reach).`;
+      detail = `Off by <b>${d.toFixed(1)} m</b>. (The whole pendulum is ${this.reach.toFixed(1)} m long.)`;
     }
     if (points >= 50) audio.correct();
     else audio.wrong();
@@ -275,10 +275,12 @@ export class CallIt {
     const frac = spread / this.reach;
     const ghostLine =
       frac < 0.03
-        ? "The ghost twins (started a millionth of a radian off) all landed together: this one was predictable."
+        ? points >= 50
+          ? "The ghost twins (started a millionth of a radian off) all landed together. This one was predictable, and you read it."
+          : "The ghost twins (started a millionth of a radian off) all landed together. This one was predictable, so chaos can't take the blame!"
         : frac < 0.35
-          ? "The ghost twins started to drift apart: chaos is creeping in."
-          : "Even the ghost twins scattered. Nobody could have called this one for sure.";
+          ? "The ghost twins (started a millionth of a radian off) began drifting apart. Chaos is creeping in."
+          : "Even the ghost twins (started a millionth of a radian off) scattered. Nobody could have called this one for sure.";
 
     this.setPhase("result");
     const last = this.idx === ROUND_COUNT - 1;
@@ -320,6 +322,7 @@ export class CallIt {
           <button class="btn" data-act="practice">Practice</button>
           <button class="btn" data-act="sandbox">Try the sandbox</button>
         </div>
+        <button class="link-btn" data-act="menu">Back to menu</button>
       </div>`;
     this.bindDock();
   }
@@ -339,7 +342,17 @@ export class CallIt {
       await navigator.clipboard.writeText(text);
       btn.textContent = "Copied!";
     } catch {
-      btn.textContent = "Copy failed";
+      // Clipboard blocked: show the text so it can be copied by hand.
+      const card = btn.closest(".card");
+      if (card && !card.querySelector(".share-box")) {
+        const ta = document.createElement("textarea");
+        ta.className = "share-box";
+        ta.readOnly = true;
+        ta.value = text;
+        card.appendChild(ta);
+        ta.select();
+      }
+      btn.textContent = "Copy below";
     }
     setTimeout(() => (btn.textContent = "Share"), 1600);
   }
@@ -368,9 +381,12 @@ export class CallIt {
       case "replay":
         return this.replayPreview();
       case "next":
-        this.idx++;
-        if (this.idx >= ROUND_COUNT) this.showSummary();
-        else this.startRound();
+        // Keep idx on the last round for the summary so the scene still has a spec to draw.
+        if (this.idx + 1 >= ROUND_COUNT) this.showSummary();
+        else {
+          this.idx++;
+          this.startRound();
+        }
         return;
       case "share": {
         const score = this.results.reduce((x, r) => x + r.points, 0);
@@ -384,6 +400,9 @@ export class CallIt {
       }
       case "sandbox":
         location.hash = "#sandbox";
+        return;
+      case "menu":
+        this.showMenu();
         return;
     }
   }
@@ -450,8 +469,12 @@ export class CallIt {
     this.last = performance.now();
     const loop = (t: number) => {
       if (!this.active) return;
-      this.frame(t);
       this.raf = requestAnimationFrame(loop);
+      try {
+        this.frame(t);
+      } catch (err) {
+        console.error(err);
+      }
     };
     this.raf = requestAnimationFrame(loop);
   }

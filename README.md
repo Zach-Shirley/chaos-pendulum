@@ -2,7 +2,7 @@
 
 **Live:** https://chaos-pendulum.vercel.app
 
-**Status:** Playable, v1.0 (2026-12-01). Sandbox and the daily Call It game are complete; only tested in desktop Chromium so far.
+**Status:** Playable, v1.0.1 (2026-12-01). Sandbox and the daily Call It game are complete; only tested in desktop Chromium so far.
 
 A browser toy about chaos, built around double and triple pendulums, with a small prediction game on top.
 
@@ -33,7 +33,8 @@ The daily rounds come from a seeded RNG keyed on the local date. A generator rej
 ## Verification
 
 - **Automated (Vitest, 14 tests):** energy conservation with damping 0 (double pendulum over 30 s, triple pendulum with unequal masses and lengths over 20 s); damping never adds energy; bit-identical determinism for the same start, for unevenly chunked stepping, and for cloned states; small-angle single-pendulum period matches 2π√(l/g); copies 1e-6 apart diverge; daily rounds are reproducible per date, fair, and get harder; click scoring is generous early and strict late.
-- **Manual:** played the sandbox and Call It rounds in desktop Chromium; checked the offline single file opens from disk. A Haiku browser agent tested the live site (see the project log).
+- **Manual:** played the sandbox and Call It rounds in desktop Chromium; checked bob dragging and that the offline single file opens from disk. A Haiku browser agent played the live site end to end (all sandbox controls except the copies/mass/length/speed sliders, a full daily, practice, a 375 px phone viewport). Its findings were fixed in v1.0.1: the game froze if you started Practice from the results screen, Share had no fallback when the clipboard was blocked, the phone hint overlapped the caption, and some wording was unclear.
+- **Performance:** physics for the worst case (100 triple-pendulum copies) costs about 2.3 ms per frame on a desktop PC; the default (50 double copies) is about a third of that. Not measured on a real Chromebook.
 - **Not tested:** real Chromebook, phones and tablets, Safari and Firefox, how the sound actually sounds on speakers, and real kids playing it.
 
 ## Known limitations
