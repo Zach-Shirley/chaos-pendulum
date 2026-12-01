@@ -943,4 +943,18 @@ input[type="range"]::-moz-range-thumb {
   .q {
     font-size: 17px;
   }
+  .emoji-row {
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+  .done-row .big {
+    font-size: 32px;
+  }
+  .rules {
+    margin: 10px 0 12px;
+    font-size: 13px;
+  }
+  .card {
+    padding: 16px 16px;
+  }
 }
