@@ -944,8 +944,12 @@ input[type="range"]::-moz-range-thumb {
     font-size: 17px;
   }
   .emoji-row {
-    font-size: 20px;
-    letter-spacing: 1px;
+    font-size: 17px;
+    letter-spacing: 0;
+  }
+  .done-row {
+    padding: 10px 12px;
+    gap: 8px;
   }
   .done-row .big {
     font-size: 32px;
