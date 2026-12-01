@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07060a" />
+    <title>Chaos Pendulum</title>
+    <meta name="description" content="A double and triple pendulum chaos sandbox, a butterfly-effect mode, and Call It: a daily game where you predict where the pendulum goes." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307060a'/%3E%3Cpath d='M32 12 L22 32 L40 46' stroke='%23f2e9ee' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='12' r='4' fill='%23f2e9ee'/%3E%3Ccircle cx='22' cy='32' r='6' fill='%23e11d48'/%3E%3Ccircle cx='40' cy='46' r='7' fill='%23e11d48'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" class="brand-mark" aria-hidden="true">
+          <path d="M16 5 L10 16 L20 25" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" />
+          <circle cx="16" cy="5" r="2.4" fill="currentColor" />
+          <circle cx="10" cy="16" r="3.4" fill="#e11d48" />
+          <circle cx="20" cy="25" r="4" fill="#e11d48" />
+        </svg>
+        <span class="brand-name">Chaos<span class="brand-dim"> Pendulum</span></span>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab" role="tab" data-view="sandbox" id="tab-sandbox">Sandbox</button>
+        <button class="tab" role="tab" data-view="callit" id="tab-callit">Call It <span class="badge">Daily</span></button>
+      </nav>
+      <div class="toggles">
+        <button class="icon-btn" id="btn-sfx" title="Sound effects" aria-label="Sound effects" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" /><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" /><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        </button>
+        <button class="icon-btn" id="btn-music" title="Music" aria-label="Music" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" /><circle cx="6.5" cy="18" r="2.6" fill="currentColor" /><circle cx="17.5" cy="16" r="2.6" fill="currentColor" /><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= SANDBOX ================= -->
+      <section class="view" id="view-sandbox" hidden>
+        <div class="stage-wrap">
+          <canvas id="sandbox-canvas"></canvas>
+          <div class="hud" id="sb-hud">
+            <div><span class="hud-k">time</span> <span id="sb-time">0.0 s</span></div>
+            <div><span class="hud-k" id="sb-energy-k">energy drift</span> <span id="sb-energy">0</span></div>
+          </div>
+          <div class="hint" id="sb-hint">Drag any bob to set the start. Let go to swing.</div>
+          <div class="caption" id="sb-caption" hidden>
+            <div class="spread"><div class="spread-fill" id="sb-spread"></div></div>
+            <p id="sb-caption-text"></p>
+          </div>
+          <div class="transport">
+            <button class="round-btn" id="sb-play" title="Play / pause (Space)" aria-label="Play or pause">
+              <svg viewBox="0 0 24 24" class="i-pause"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" /><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" /></svg>
+              <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+            </button>
+            <button class="round-btn" id="sb-reset" title="Back to start (R)" aria-label="Back to start">
+              <svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" /><path d="M4 4v4.5h4.5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+            <button class="pill-btn" id="sb-random">Shuffle</button>
+            <button class="pill-btn" id="sb-panel-toggle">Controls</button>
+          </div>
+        </div>
+
+        <aside class="panel" id="sb-panel">
+          <div class="group">
+            <div class="seg" id="sb-n">
+              <button data-n="2" class="on">Double</button>
+              <button data-n="3">Triple</button>
+            </div>
+          </div>
+
+          <div class="group butterfly-group">
+            <label class="switch-row">
+              <span>
+                <strong>Butterfly mode</strong>
+                <small>Many copies, each nudged 0.000001 rad</small>
+              </span>
+              <input type="checkbox" id="sb-butterfly" />
+              <span class="switch"></span>
+            </label>
+            <div class="slider-row" id="sb-copies-row">
+              <label for="sb-copies">Copies <output id="sb-copies-out">50</output></label>
+              <input type="range" id="sb-copies" min="2" max="100" step="1" value="50" />
+            </div>
+          </div>
+
+          <div class="group">
+            <h3>Start</h3>
+            <div class="chips" id="sb-presets">
+              <button data-preset="gentle">Gentle</button>
+              <button data-preset="wild">Wild</button>
+              <button data-preset="top">Balanced on top</button>
+            </div>
+          </div>
+
+          <div class="group" id="sb-links"></div>
+
+          <div class="group">
+            <h3>World</h3>
+            <div class="slider-row">
+              <label for="sb-g">Gravity <output id="sb-g-out">9.81</output></label>
+              <input type="range" id="sb-g" min="1" max="25" step="0.01" value="9.81" />
+              <div class="chips small" id="sb-gchips">
+                <button data-g="1.62">Moon</button>
+                <button data-g="3.71">Mars</button>
+                <button data-g="9.81">Earth</button>
+                <button data-g="24.79">Jupiter</button>
+              </div>
+            </div>
+            <div class="slider-row">
+              <label for="sb-damp">Air friction <output id="sb-damp-out">0</output></label>
+              <input type="range" id="sb-damp" min="0" max="1" step="0.01" value="0" />
+            </div>
+            <div class="slider-row">
+              <label for="sb-speed">Speed <output id="sb-speed-out">1×</output></label>
+              <input type="range" id="sb-speed" min="0.1" max="2" step="0.05" value="1" />
+            </div>
+            <label class="switch-row">
+              <span><strong>Trails</strong></span>
+              <input type="checkbox" id="sb-trails" checked />
+              <span class="switch"></span>
+            </label>
+          </div>
+          <p class="fine">Physics: exact equations of motion, 4th-order Runge-Kutta, fixed 1/600 s step. With friction at 0, energy should hold steady; the drift readout shows how well it does.</p>
+        </aside>
+      </section>
+
+      <!-- ================= CALL IT ================= -->
+      <section class="view" id="view-callit" hidden>
+        <div class="stage-wrap">
+          <canvas id="game-canvas"></canvas>
+          <div class="game-top" id="g-top" hidden>
+            <div class="pips" id="g-pips"></div>
+            <div class="g-score"><span id="g-score">0</span><small>pts</small></div>
+          </div>
+          <div class="g-clock" id="g-clock" hidden></div>
+          <div class="g-flash" id="g-flash"></div>
+          <div class="card-dock" id="g-dock"></div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
